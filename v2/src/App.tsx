@@ -166,6 +166,7 @@ export default function App() {
   const current = data ?? emptyFinanceData();
   const displayName = previewMode && !user ? 'Preview user' : String(user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || 'Your account');
   const firstName = displayName.split(/\s+/)[0];
+  const pendingReviewCount = current.recurring.reduce((count, rule) => count + pendingOccurrences(rule, todayISO()).length, 0);
 
   const signIn = async () => {
     if (!supabase) return;
@@ -456,7 +457,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-column">
-        <header className="topbar"><div className="mobile-brand"><Brand compact /></div><div className="crumb"><span>Personal space</span><i>/</i><b>{label(tab)}</b></div><div className="top-actions"><button className="icon-button" aria-label="Search transactions" onClick={() => { navigate('transactions'); window.setTimeout(() => document.getElementById('transaction-search')?.focus(), 50); }}><Search size={19} /></button><button className="icon-button notice-button" aria-label="Recurring review" onClick={() => { navigate('dashboard'); setToast('Recurring items due for review are shown on your dashboard.'); }}><Bell size={19} /><i /></button><span className="top-divider" /><button className="icon-button mobile-profile" aria-label="Account menu" onClick={() => setMenuOpen(!menuOpen)}><Avatar name={displayName} /></button>{menuOpen && <AccountMenu name={displayName} email={user?.email ?? ''} onSignOut={signOut} />}</div></header>
+        <header className="topbar"><div className="mobile-brand"><Brand compact /></div><div className="crumb"><span>Personal space</span><i>/</i><b>{label(tab)}</b></div><div className="top-actions"><button className="icon-button" aria-label="Search transactions" onClick={() => { navigate('transactions'); window.setTimeout(() => document.getElementById('transaction-search')?.focus(), 50); }}><Search size={19} /></button><button className="icon-button notice-button" aria-label={pendingReviewCount ? `Recurring review, ${pendingReviewCount} pending` : 'Recurring review, none pending'} onClick={() => { navigate('dashboard'); setToast(pendingReviewCount ? 'Recurring items due for review are shown on your dashboard.' : 'No recurring transactions are due for review.'); }}><Bell size={19} />{pendingReviewCount > 0 && <i />}</button><span className="top-divider" /><button className="icon-button mobile-profile" aria-label="Account menu" onClick={() => setMenuOpen(!menuOpen)}><Avatar name={displayName} /></button>{menuOpen && <AccountMenu name={displayName} email={user?.email ?? ''} onSignOut={signOut} />}</div></header>
         {previewMode && <div className="preview-banner"><span>Preview mode</span> Changes are temporary and won’t be saved.</div>}
         {error && <div className="inline-error">{error}<button onClick={() => setError('')} aria-label="Dismiss"><X size={15} /></button></div>}
         <div className="page-content">
